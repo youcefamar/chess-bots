@@ -15,3 +15,22 @@ h2 { font-size: 1.5rem; }
 figure { width: min(100%, 34rem); margin: 2rem auto 0; }
 figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
 figcaption span { color: #445b49; font-size: 0.875rem; }
+
+.arena-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 4rem); align-items: start; margin-top: 2rem; }
+.arena-layout figure { margin: 0 auto; }
+.model-setup { padding: 1.25rem; border: 1px solid #cbd1c4; background: #fcfbf6; border-radius: 0.5rem; min-width: 0; }
+.model-setup label { display: block; margin: 1rem 0 0.4rem; font-size: 0.9rem; font-weight: 600; }
+.key-field { display: flex; gap: 0.5rem; }
+.key-field input { flex: 1; min-width: 0; }
+.model-setup input, .model-setup select, .model-setup button { font: inherit; padding: 0.55rem 0.65rem; border: 1px solid #788d7d; border-radius: 0.35rem; }
+.model-setup select { width: 100%; margin-bottom: 0.4rem; }
+.model-setup button { color: #fff; background: #345a44; }
+.model-setup button:disabled { opacity: 0.55; }
+.model-setup p, .model-setup output { font-size: 0.875rem; }
+.model-setup p:empty { display: none; }
+.model-setup output { display: block; overflow-wrap: anywhere; white-space: pre-wrap; }
+.setup-note { color: #445b49; }
+.setup-error { color: #952822; }
+@media (max-width: 48rem) {
+  .arena-layout { grid-template-columns: 1fr; }
+}

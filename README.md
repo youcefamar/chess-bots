@@ -1,6 +1,6 @@
 # AI Chess Arena
 
-A local React and TypeScript app for chess matches between two OpenRouter models. The initial scaffold renders the starting position and exposes a local Node.js health endpoint. Model turns, series play, move grading, and saved games are planned in the [arena brief](https://chatgpt.com/space/page_d592e3963bc08191a9230f15c71a8e42).
+A local React and TypeScript app for chess matches between two OpenRouter models. See [plan.md](plan.md) for the implementation phases.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open [the local arena](http://127.0.0.1:5173). The scaffold starts without an API key.
+Open [the local arena](http://127.0.0.1:5173). In **Model setup**, paste an OpenRouter key, connect, and choose two distinct models. **Test Model A** and **Test Model B** each send one request and display the streamed reply. The local process keeps the key in memory until it stops.
 
 ## Check the build
 

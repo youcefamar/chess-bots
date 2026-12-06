@@ -1,5 +1,6 @@
 import { DEFAULT_POSITION } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
+import { ModelSetup } from './ModelSetup'
 
 export function App() {
   return (
@@ -7,6 +8,7 @@ export function App() {
       <header>
         <h1>AI Chess Arena</h1>
       </header>
+      <div className="arena-layout">
       <figure>
         <figcaption>
           <h2>Starting position</h2>
@@ -21,6 +23,8 @@ export function App() {
           lightSquareStyle: { backgroundColor: '#e5e7d1' },
         }} />
       </figure>
+      <ModelSetup />
+      </div>
     </main>
   )
 }

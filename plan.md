@@ -11,7 +11,7 @@ Implement the phases in order. Each phase has a specific deliverable and an exit
 
 ## Phase 1 — Connect OpenRouter
 
-- [ ] **Deliverable** — Paste one key, load the model catalog, and select two distinct model IDs. Show free and paid options. Keep the key in the local Node process’s memory and stream replies through the local API.
+- [x] **Deliverable** — Paste one key, load the model catalog, and select two distinct model IDs. Show free and paid options. Keep the key in the local Node process’s memory and stream replies through the local API.
 - **Exit check** — Script catalog success, invalid credentials, and a split streaming response. Confirm that saved browser data and logs contain no key.
 
 ## Phase 2 — Play one legal game
