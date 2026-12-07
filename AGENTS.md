@@ -10,13 +10,13 @@
 
 - Keep the React UI and browser-side state in `src/`. Keep chess rules and series transitions independent of React components so they can be checked with scripted games.
 - Keep provider requests and streaming in `server/`. `server/local-api.ts` registers the local routes and `vite.config.ts` connects them to development and preview. Preserve the loopback binding and `GET /api/health`.
-- Use chess.js for legality, position, move history, and results. Use react-chessboard for rendering. Keep Stockfish in a browser worker and IndexedDB access in the browser.
+- Use chess.js for legality, position, move history, and results. Use react-chessboard for rendering. Keep Stockfish in a browser worker.
 
 ## Match invariants
 
 - Replay the opening prefix for each game. Keep model IDs fixed throughout the series, swap colors within each opening pair, and tally results by model ID.
 - Build both models’ prompts with the same format. Include the color, current FEN, move history, and unranked legal moves. Accept exactly one legal move after a complete reply. Two invalid replies on the same turn forfeit the game. Stream errors and provider failures pause the series and preserve the retry count.
-- Guard against late replies after pause or resume. Commit each accepted move and its next-turn state together. Restore from saved move history so repetition detection works across reloads.
+- Guard against late replies after pause or resume. Commit each accepted move and its next-turn state together. Keep series state in the current page session and open fresh setup on reload.
 - Use identical engine settings for both models. Keep grades and suggestions out of model prompts. Associate asynchronous grades with their game and ply, and keep the review board separate from the live position.
 
 ## Credentials and verification

@@ -15,11 +15,11 @@ Copy `.env.example` to `.env` if needed and set `OPENROUTER_API_KEY`. Restart th
 
 Choose 2, 4, or 8 games, then select **Start series**. The models play both sides of each preset opening. Games advance automatically and the scoreboard tracks points by model.
 
-If a provider request fails, use **Resume series** to retry the pending turn. The browser saves the latest series, including its score and retry count, on the current app origin. After a reload, select **Load models** and then **Resume series**.
+If a provider request fails, use **Resume series** to retry the pending turn while the page is open. Opening or reloading the arena starts a fresh session.
 
 ## Move analysis
 
-The Moves list grades model moves as analysis finishes. Stockfish 19 Lite runs locally in a single-threaded browser worker at depth 12. Opening moves are marked **Preset**. Grades are recalculated from the saved move history when you reload.
+The Moves list grades model moves as analysis finishes. Stockfish 19 Lite runs locally in a single-threaded browser worker at depth 12. Opening moves are marked **Preset**.
 
 Select a graded move to see the position before it and Stockfish’s suggested arrow. The **Series** panel lists the schedule and results. Open a completed game there, then use **Back to live game** to return to play.
 

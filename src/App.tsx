@@ -1,20 +1,17 @@
 import { Chess, DEFAULT_POSITION } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { ModelSetup } from './ModelSetup'
 import { PlayerPlate } from './PlayerPlate'
-import { createSeries, pauseRestoredSeries, restoreSeries, scoreGames } from './series'
+import { createSeries, scoreGames } from './series'
 import type { SeriesState } from './series'
 import { streamReply } from './openrouter'
-import { loadSeries, saveSeries } from './series-storage'
 import { moveKey, useMoveGrades } from './use-move-grades'
 
 export function App() {
   const series = useRef<ReturnType<typeof createSeries> | null>(null)
   const [seriesState, setSeriesState] = useState<SeriesState>()
-  const [loading, setLoading] = useState(true)
   const [running, setRunning] = useState(false)
-  const [storageError, setStorageError] = useState('')
   const [panel, setPanel] = useState<'moves' | 'series'>('moves')
   const [review, setReview] = useState<{ game: number; ply?: number }>()
   const [modelsReady, setModelsReady] = useState(false)
@@ -39,20 +36,6 @@ export function App() {
     return chess.history({ verbose: true }).at(-1)
   }, [shownMoves, suggestion])
 
-  useEffect(() => {
-    let active = true
-    void loadSeries().then(saved => {
-      if (!active || !saved) return
-      series.current = restoreSeries(saved)
-      setSeriesState(pauseRestoredSeries(saved))
-    }).catch(() => {
-      if (active) setStorageError('Could not load the saved series. Reload to retry.')
-    }).finally(() => {
-      if (active) setLoading(false)
-    })
-    return () => { active = false }
-  }, [])
-
   async function play() {
     setRunning(true)
     try {
@@ -65,12 +48,7 @@ export function App() {
         } finally {
           setRequestStarted(undefined)
         }
-      }, async checkpoint => {
-        await saveSeries(checkpoint)
-        setSeriesState(checkpoint)
-      })
-    } catch {
-      setStorageError('Could not save progress. Reload to recover the last saved turn.')
+      }, setSeriesState)
     } finally {
       setRunning(false)
     }
@@ -121,7 +99,7 @@ export function App() {
               <p>{state.status === 'paused' ? state.message : 'The next game is ready.'}</p>
             </div>
             {modelsReady ? (
-              <button className="arena-button" type="button" disabled={!!storageError}
+              <button className="arena-button" type="button"
                 onClick={() => { setReview(undefined); setPanel('moves'); void play() }}>Resume series</button>
             ) : <a href="#load-models" onClick={() => document.getElementById('load-models')?.focus()}>Load models to resume</a>}
           </div>
@@ -185,9 +163,7 @@ export function App() {
           )}
         </section>
       )}
-      {loading && <p role="status">Loading saved series…</p>}
-      {storageError && <p role="alert">{storageError}</p>}
-      <ModelSetup locked={loading || running || !!storageError}
+      <ModelSetup locked={running}
         pendingSeries={pendingSeries}
         onReadyChange={setModelsReady}
         onStart={(w, b, length) => {

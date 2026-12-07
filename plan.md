@@ -24,10 +24,10 @@ Implement the phases in order. Each phase has a specific deliverable and an exit
 - [x] **Deliverable** — Offer 2, 4, or 8 games with 2 selected by default. Bundle at least four named opening lines. Replay the same opening for both games in a pair and swap model colors in game two. Advance automatically and score by model identity.
 - **Exit check** — Verify all three schedules. A model with a win, draw, loss, and forfeit win scores 2½ points against 1½. Check that the series stops after its final game.
 
-## Phase 4 — Save and resume
+## Phase 4 — Pause and resume in the current page
 
-- [x] **Deliverable** — Persist the schedule, accepted moves, results, pending turn, and invalid reply count in IndexedDB. Pause on a provider outage or quota limit. Reconstruct the position by replaying the move history and resume with the same model.
-- **Exit check** — Interrupt a retry with a simulated rate limit and reload after an accepted move. In both cases, verify the restored board, score, pending model, and retry count. Confirm the interrupted reply adds neither a move nor a forfeit.
+- [x] **Deliverable** — Pause on a provider outage or quota limit. Keep the board, score, pending model, and retry count in the current page. Start from fresh setup when the arena opens or reloads.
+- **Exit check** — Verify that resuming on the same page continues the pending turn. Reload after an accepted move and confirm that the arena opens with a fresh board and setup.
 
 ## Phase 5 — Grade moves live
 
