@@ -26,7 +26,7 @@ Implement the phases in order. Each phase has a specific deliverable and an exit
 
 ## Phase 4 — Save and resume
 
-- [ ] **Deliverable** — Persist the schedule, accepted moves, results, pending turn, and invalid reply count in IndexedDB. Pause on a provider outage or quota limit. Reconstruct the position by replaying the move history and resume with the same model.
+- [x] **Deliverable** — Persist the schedule, accepted moves, results, pending turn, and invalid reply count in IndexedDB. Pause on a provider outage or quota limit. Reconstruct the position by replaying the move history and resume with the same model.
 - **Exit check** — Interrupt a retry with a simulated rate limit and reload after an accepted move. In both cases, verify the restored board, score, pending model, and retry count. Confirm the interrupted reply adds neither a move nor a forfeit.
 
 ## Phase 5 — Grade moves live

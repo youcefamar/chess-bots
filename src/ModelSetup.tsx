@@ -94,11 +94,12 @@ export function ModelSetup({ locked, onStart, onResume }: {
             onChange={event => setLength(Number(event.target.value) as SeriesLength)}>
             {[2, 4, 8].map(count => <option key={count} value={count}>{count} games</option>)}
           </select>
-          <button type="button" disabled={!!busy || locked || !modelA || !modelB || modelA === modelB}
+          <button type="button" disabled={!!busy || locked || !!onResume || !modelA || !modelB || modelA === modelB}
             onClick={() => onStart(modelA, modelB, length)}>Start series</button>
           {onResume && <button type="button" disabled={!!busy || locked} onClick={onResume}>Resume series</button>}
         </div>
       )}
+      {onResume && !connected && <p className="setup-note">Connect your OpenRouter key to resume the saved series.</p>}
       <p role="status">{busy || (connected && (models.length ? 'Connected to OpenRouter' : 'No text models available')) || ''}</p>
       {error && <p className="setup-error" role="alert">{error}</p>}
       {reply && <output aria-label="Model reply">{reply}</output>}

@@ -1,25 +1,53 @@
 import { DEFAULT_POSITION } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ModelSetup } from './ModelSetup'
-import { createSeries, scoreGames } from './series'
+import { createSeries, pauseRestoredSeries, restoreSeries, scoreGames } from './series'
 import type { SeriesState } from './series'
 import { streamReply } from './openrouter'
+import { loadSeries, saveSeries } from './series-storage'
 
 export function App() {
   const series = useRef<ReturnType<typeof createSeries> | null>(null)
   const [seriesState, setSeriesState] = useState<SeriesState>()
+  const [loading, setLoading] = useState(true)
+  const [running, setRunning] = useState(false)
+  const [storageError, setStorageError] = useState('')
   const state = seriesState?.game
   const score = seriesState && scoreGames(seriesState.schedule[0].players, seriesState.results)
   const leader = score && score.find(entry => score.every(other => entry === other || entry.points > other.points))
   const gameIndex = seriesState && seriesState.results.length - (state?.status === 'finished' ? 1 : 0)
 
-  function play() {
-    void series.current?.play(async (model, prompt) => {
-      let reply = ''
-      await streamReply(model, prompt, part => { reply += part })
-      return reply
-    }, setSeriesState)
+  useEffect(() => {
+    let active = true
+    void loadSeries().then(saved => {
+      if (!active || !saved) return
+      series.current = restoreSeries(saved)
+      setSeriesState(pauseRestoredSeries(saved))
+    }).catch(() => {
+      if (active) setStorageError('Could not load the saved series. Reload to retry.')
+    }).finally(() => {
+      if (active) setLoading(false)
+    })
+    return () => { active = false }
+  }, [])
+
+  async function play() {
+    setRunning(true)
+    try {
+      await series.current?.play(async (model, prompt) => {
+        let reply = ''
+        await streamReply(model, prompt, part => { reply += part })
+        return reply
+      }, async checkpoint => {
+        await saveSeries(checkpoint)
+        setSeriesState(checkpoint)
+      })
+    } catch {
+      setStorageError('Could not save progress. Reload to recover the last saved turn.')
+    } finally {
+      setRunning(false)
+    }
   }
 
   return (
@@ -63,11 +91,13 @@ export function App() {
         )}
       </figure>
       <div>
-      <ModelSetup locked={state?.status === 'playing'}
-        onResume={state?.status === 'paused' ? play : undefined}
+      {loading && <p role="status">Loading saved series…</p>}
+      {storageError && <p role="alert">{storageError}</p>}
+      <ModelSetup locked={loading || running || !!storageError}
+        onResume={seriesState && !seriesState.complete ? () => void play() : undefined}
         onStart={(w, b, length) => {
           series.current = createSeries(w, b, length)
-          play()
+          void play()
         }} />
       {seriesState && (
         <section className="series-games" aria-label="Series games">
