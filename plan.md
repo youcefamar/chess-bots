@@ -21,7 +21,7 @@ Implement the phases in order. Each phase has a specific deliverable and an exit
 
 ## Phase 3 — Schedule and score the series
 
-- [x] **Deliverable** — Offer 2, 4, or 8 games with 2 selected by default. Bundle at least four named opening lines. Replay the same opening for both games in a pair and swap model colors in game two. Advance automatically and score by model identity.
+- [x] **Deliverable** — Offer 2, 4, or 8 games with 2 selected by default. Start from move 1 by default and offer paired preset openings as an option. Use the same starting position for both games in a pair and swap model colors in game two. Advance automatically and score by model identity.
 - **Exit check** — Verify all three schedules. A model with a win, draw, loss, and forfeit win scores 2½ points against 1½. Check that the series stops after its final game.
 
 ## Phase 4 — Pause and resume in the current page

@@ -166,10 +166,10 @@ export function App() {
       <ModelSetup locked={running}
         pendingSeries={pendingSeries}
         onReadyChange={setModelsReady}
-        onStart={(w, b, length) => {
+        onStart={(w, b, length, opening) => {
           setReview(undefined)
           setPanel('moves')
-          series.current = createSeries(w, b, length)
+          series.current = createSeries(w, b, length, opening)
           void play()
         }} />
       </div>

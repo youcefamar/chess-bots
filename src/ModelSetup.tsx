@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { connectOpenRouter, streamReply } from './openrouter'
 import type { CatalogModel } from './openrouter'
-import type { SeriesLength } from './series'
+import type { OpeningMode, SeriesLength } from './series'
 
 type Pricing = 'all' | 'free' | 'paid'
 
 export function ModelSetup({ locked, onStart, pendingSeries, onReadyChange }: {
   locked: boolean
-  onStart: (white: string, black: string, length: SeriesLength) => void
+  onStart: (white: string, black: string, length: SeriesLength, opening: OpeningMode) => void
   pendingSeries: boolean
   onReadyChange: (ready: boolean) => void
 }) {
@@ -21,6 +21,7 @@ export function ModelSetup({ locked, onStart, pendingSeries, onReadyChange }: {
   const [reply, setReply] = useState('')
   const [connected, setConnected] = useState(false)
   const [length, setLength] = useState<SeriesLength>(2)
+  const [opening, setOpening] = useState<OpeningMode>('standard')
 
   useEffect(() => {
     onReadyChange(connected && !busy)
@@ -115,8 +116,14 @@ export function ModelSetup({ locked, onStart, pendingSeries, onReadyChange }: {
             onChange={event => setLength(Number(event.target.value) as SeriesLength)}>
             {[2, 4, 8].map(count => <option key={count} value={count}>{count} games</option>)}
           </select>
+          <label htmlFor="opening-mode">Opening</label>
+          <select id="opening-mode" value={opening} disabled={!!busy || locked}
+            onChange={event => setOpening(event.target.value === 'preset' ? 'preset' : 'standard')}>
+            <option value="standard">Standard position (move 1)</option>
+            <option value="preset">Paired preset openings</option>
+          </select>
           <button type="button" disabled={!!busy || locked || pendingSeries || !modelA || !modelB || modelA === modelB}
-            onClick={() => onStart(modelA, modelB, length)}>Start series</button>
+            onClick={() => onStart(modelA, modelB, length, opening)}>Start series</button>
         </div>
       )}
       <p role="status">{busy || (connected && (models.length ? 'Connected to OpenRouter' : 'No text models available')) || ''}</p>

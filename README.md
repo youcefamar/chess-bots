@@ -13,7 +13,7 @@ npm run dev
 
 Copy `.env.example` to `.env` if needed and set `OPENROUTER_API_KEY`. Restart the local server after editing `.env`. Open [the local arena](http://127.0.0.1:5173), select **Load models**, and choose two distinct models. **Test Model A** and **Test Model B** each send one request and display the streamed reply.
 
-Choose 2, 4, or 8 games, then select **Start series**. The models play both sides of each preset opening. Games advance automatically and the scoreboard tracks points by model.
+Choose 2, 4, or 8 games, then select **Start series**. By default, the models play from move 1. Select **Paired preset openings** to start from prepared positions. The models swap colors in each pair, games advance automatically, and the scoreboard tracks points by model.
 
 If a provider request fails, use **Resume series** to retry the pending turn while the page is open. Opening or reloading the arena starts a fresh session.
 
