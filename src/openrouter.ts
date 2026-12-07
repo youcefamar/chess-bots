@@ -38,7 +38,8 @@ export async function streamReply(model: string, prompt: string, onText: (text: 
         const data = line.slice(5).trim()
         if (data === '[DONE]') return
         const event = JSON.parse(data)
-        if (event.error || event.choices?.some((choice: { finish_reason?: string }) => choice.finish_reason === 'error')) {
+        if (event.error || event.choices?.some((choice: { finish_reason?: string }) =>
+          choice.finish_reason === 'error' || choice.finish_reason === 'length')) {
           throw new Error('OpenRouter interrupted the reply.')
         }
         const content = event.choices?.[0]?.delta?.content

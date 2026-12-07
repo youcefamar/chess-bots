@@ -3,7 +3,11 @@ import type { FormEvent } from 'react'
 import { connectOpenRouter, streamReply } from './openrouter'
 import type { CatalogModel } from './openrouter'
 
-export function ModelSetup() {
+export function ModelSetup({ locked, onStart, onResume }: {
+  locked: boolean
+  onStart: (white: string, black: string) => void
+  onResume?: () => void
+}) {
   const [models, setModels] = useState<CatalogModel[]>([])
   const [modelA, setModelA] = useState('')
   const [modelB, setModelB] = useState('')
@@ -57,8 +61,8 @@ export function ModelSetup() {
       <form onSubmit={connect}>
         <label htmlFor="openrouter-key">OpenRouter API key</label>
         <div className="key-field">
-          <input id="openrouter-key" name="key" type="password" autoComplete="off" spellCheck={false} required disabled={!!busy} />
-          <button disabled={!!busy}>{connected ? 'Reconnect' : 'Connect'}</button>
+          <input id="openrouter-key" name="key" type="password" autoComplete="off" spellCheck={false} required disabled={!!busy || locked} />
+          <button disabled={!!busy || locked}>{connected ? 'Reconnect' : 'Connect'}</button>
         </div>
       </form>
       {connected && (
@@ -68,8 +72,8 @@ export function ModelSetup() {
             ['B', modelB, modelA, setModelB],
           ] as const).map(([label, selected, opponent, select]) => (
             <div className="model-field" key={label}>
-              <label htmlFor={`model-${label}`}>Model {label}</label>
-              <select id={`model-${label}`} value={selected} disabled={!!busy} onChange={event => select(event.target.value)}>
+              <label htmlFor={`model-${label}`}>Model {label} · {label === 'A' ? 'White' : 'Black'}</label>
+              <select id={`model-${label}`} value={selected} disabled={!!busy || locked} onChange={event => select(event.target.value)}>
                 <option value="">Select a model</option>
                 {models.map(model => (
                   <option key={model.id} value={model.id} disabled={model.id === opponent}>
@@ -77,12 +81,15 @@ export function ModelSetup() {
                   </option>
                 ))}
               </select>
-              <button type="button" disabled={!selected || !!busy} onClick={() => void testModel(selected, label)}>
+              <button type="button" disabled={!selected || !!busy || locked} onClick={() => void testModel(selected, label)}>
                 Test Model {label}
               </button>
             </div>
           ))}
           <p className="setup-note">Each test sends one OpenRouter request.</p>
+          <button type="button" disabled={!!busy || locked || !modelA || !modelB || modelA === modelB}
+            onClick={() => onStart(modelA, modelB)}>Start game</button>
+          {onResume && <button type="button" disabled={!!busy || locked} onClick={onResume}>Resume game</button>}
         </div>
       )}
       <p role="status">{busy || (connected && (models.length ? 'Connected to OpenRouter' : 'No text models available')) || ''}</p>

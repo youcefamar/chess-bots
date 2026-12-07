@@ -16,7 +16,7 @@ Implement the phases in order. Each phase has a specific deliverable and an exit
 
 ## Phase 2 — Play one legal game
 
-- [ ] **Deliverable** — Use chess.js to alternate turns and decide when a game ends. Send a fresh request containing the mover’s color, FEN, move history, and an unranked list of legal moves. Validate a complete reply before applying it. Retry one invalid reply at the same position and record a forfeit on the second.
+- [x] **Deliverable** — Use chess.js to alternate turns and decide when a game ends. Send a fresh request containing the mover’s color, FEN, move history, and an unranked list of legal moves. Validate a complete reply before applying it. Retry one invalid reply at the same position and record a forfeit on the second.
 - **Exit check** — Play a scripted game to checkmate. Check promotion, a successful retry, a forfeit, and a truncated stream. Complete a real game when an OpenRouter key is available.
 
 ## Phase 3 — Schedule and score the series
