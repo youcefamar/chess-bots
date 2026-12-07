@@ -31,7 +31,7 @@ Implement the phases in order. Each phase has a specific deliverable and an exit
 
 ## Phase 5 — Grade moves live
 
-- [ ] **Deliverable** — Run Stockfish WebAssembly in a browser worker at fixed settings. Use En Croissant’s grading rules for evaluation loss and label the engine’s first choice **Top move**. Grade only model moves and attach each result to its game and ply.
+- [x] **Deliverable** — Run Stockfish WebAssembly in a browser worker at fixed settings. Use En Croissant’s grading rules for evaluation loss and label the engine’s first choice **Top move**. Grade only model moves and attach each result to its game and ply.
 - **Exit check** — Check a known top move and blunder for both colors. Hold back an analysis result until the next turn and verify that it lands on the original move. Confirm model requests contain no engine analysis.
 
 ## Phase 6 — Finish the watch and review flow

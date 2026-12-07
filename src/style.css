@@ -34,6 +34,11 @@ figcaption span { color: #445b49; font-size: 0.875rem; }
 .series-games { margin-top: 1.5rem; overflow-wrap: anywhere; }
 .series-games li { margin-bottom: 0.75rem; }
 .series-score { margin-top: 0; font-weight: 650; overflow-wrap: anywhere; }
+.graded-moves { list-style: none; padding: 0; }
+.graded-moves li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; border-bottom: 1px solid #cbd1c4; }
+.graded-moves [data-grade] { color: #445b49; }
+.graded-moves [data-grade="Blunder"] { color: #952822; font-weight: 650; }
+.graded-moves [data-grade="Top move"] { color: #296042; font-weight: 650; }
 @media (max-width: 48rem) {
   .arena-layout { grid-template-columns: 1fr; }
 }

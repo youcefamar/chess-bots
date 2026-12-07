@@ -6,6 +6,7 @@ import { createSeries, pauseRestoredSeries, restoreSeries, scoreGames } from './
 import type { SeriesState } from './series'
 import { streamReply } from './openrouter'
 import { loadSeries, saveSeries } from './series-storage'
+import { moveKey, useMoveGrades } from './use-move-grades'
 
 export function App() {
   const series = useRef<ReturnType<typeof createSeries> | null>(null)
@@ -14,6 +15,7 @@ export function App() {
   const [running, setRunning] = useState(false)
   const [storageError, setStorageError] = useState('')
   const state = seriesState?.game
+  const grades = useMoveGrades(seriesState)
   const score = seriesState && scoreGames(seriesState.schedule[0].players, seriesState.results)
   const leader = score && score.find(entry => score.every(other => entry === other || entry.points > other.points))
   const gameIndex = seriesState && seriesState.results.length - (state?.status === 'finished' ? 1 : 0)
@@ -82,11 +84,16 @@ export function App() {
             <p><strong>White</strong> {state.players.w} · <strong>Black</strong> {state.players.b}</p>
             {state.status === 'paused' && <p role="alert">{state.message}</p>}
             <h2>Moves</h2>
-            <ol>
-              {state.moves.filter((_, index) => index % 2 === 0).map((move, index) => (
-                <li key={index}>{move} {state.moves[index * 2 + 1]}</li>
-              ))}
-            </ol>
+            {seriesState && gameIndex !== undefined && (
+              <ol className="graded-moves">
+                {state.moves.map((move, ply) => {
+                  const preset = ply < seriesState.schedule[gameIndex].opening.moves.length
+                  const grade = preset ? 'Preset' : grades[moveKey(gameIndex, ply)]?.label ?? 'Analyzing…'
+                  return <li key={ply}><span>{Math.floor(ply / 2) + 1}{ply % 2 ? '…' : '.'} {move}</span>
+                    <span data-grade={grade}>{grade}</span></li>
+                })}
+              </ol>
+            )}
           </div>
         )}
       </figure>
