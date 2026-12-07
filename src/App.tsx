@@ -14,11 +14,17 @@ export function App() {
   const [loading, setLoading] = useState(true)
   const [running, setRunning] = useState(false)
   const [storageError, setStorageError] = useState('')
+  const [panel, setPanel] = useState<'moves' | 'series'>('moves')
+  const [review, setReview] = useState<{ game: number; ply?: number }>()
   const state = seriesState?.game
   const grades = useMoveGrades(seriesState)
   const score = seriesState && scoreGames(seriesState.schedule[0].players, seriesState.results)
   const leader = score && score.find(entry => score.every(other => entry === other || entry.points > other.points))
   const gameIndex = seriesState && seriesState.results.length - (state?.status === 'finished' ? 1 : 0)
+  const shownIndex = review?.game ?? gameIndex
+  const shownGame = review ? seriesState?.results[review.game] ?? state : state
+  const selectedGrade = review?.ply === undefined ? undefined : grades[moveKey(review.game, review.ply)]
+  const suggestion = selectedGrade && 'bestMove' in selectedGrade ? selectedGrade : undefined
 
   useEffect(() => {
     let active = true
@@ -66,62 +72,94 @@ export function App() {
           </p>
         )}
         <figcaption>
-          <h2>{seriesState && gameIndex !== undefined
-            ? `Game ${gameIndex + 1} of ${seriesState.schedule.length}` : 'Starting position'}</h2>
-          <span role="status">{state?.status === 'paused' ? 'Game paused' : state?.message ?? 'White to move'}</span>
+          <h2>{seriesState && shownIndex !== undefined
+            ? `Game ${shownIndex + 1} of ${seriesState.schedule.length}` : 'Starting position'}</h2>
+          <span role="status">{review ? 'Reviewing' : state?.status === 'paused' ? 'Game paused' : state?.message ?? 'White to move'}</span>
         </figcaption>
         <Chessboard options={{
           id: 'arena-board',
-          position: state?.fen ?? DEFAULT_POSITION,
+          position: suggestion?.fen ?? shownGame?.fen ?? DEFAULT_POSITION,
+          arrows: suggestion ? [{
+            startSquare: suggestion.bestMove.slice(0, 2),
+            endSquare: suggestion.bestMove.slice(2, 4),
+            color: '#1b673d',
+          }] : [],
           allowDragging: false,
           allowDrawingArrows: false,
           darkSquareStyle: { backgroundColor: '#819981' },
           lightSquareStyle: { backgroundColor: '#e5e7d1' },
         }} />
-        {state && (
+        {shownGame && shownIndex !== undefined && (
           <div className="game-details">
-            {gameIndex !== undefined && <p>{seriesState?.schedule[gameIndex].opening.name}</p>}
-            <p><strong>White</strong> {state.players.w} · <strong>Black</strong> {state.players.b}</p>
-            {state.status === 'paused' && <p role="alert">{state.message}</p>}
-            <h2>Moves</h2>
-            {seriesState && gameIndex !== undefined && (
-              <ol className="graded-moves">
-                {state.moves.map((move, ply) => {
-                  const preset = ply < seriesState.schedule[gameIndex].opening.moves.length
-                  const grade = preset ? 'Preset' : grades[moveKey(gameIndex, ply)]?.label ?? 'Analyzing…'
-                  return <li key={ply}><span>{Math.floor(ply / 2) + 1}{ply % 2 ? '…' : '.'} {move}</span>
-                    <span data-grade={grade}>{grade}</span></li>
-                })}
-              </ol>
+            <p>{seriesState?.schedule[shownIndex].opening.name}</p>
+            <p><strong>White</strong> {shownGame.players.w} · <strong>Black</strong> {shownGame.players.b}</p>
+            {suggestion && review?.ply !== undefined && (
+              <p>Before {shownGame.moves[review.ply]} · Stockfish suggests {suggestion.bestMove}</p>
             )}
+            {review && (
+              <button className="arena-button" type="button" onClick={() => { setReview(undefined); setPanel('moves') }}>
+                {seriesState?.complete ? 'Back to final board' : 'Back to live game'}
+              </button>
+            )}
+            {state?.status === 'paused' && <p role="alert">{state.message}</p>}
           </div>
         )}
       </figure>
       <div>
+      {seriesState && shownGame && shownIndex !== undefined && (
+        <section className="watch-panel" aria-label="Game and series review">
+          <div className="panel-tabs" role="group" aria-label="Arena view">
+            <button type="button" aria-pressed={panel === 'moves'} onClick={() => setPanel('moves')}>Moves</button>
+            <button type="button" aria-pressed={panel === 'series'} onClick={() => setPanel('series')}>Series</button>
+          </div>
+          {panel === 'moves' ? (
+            <ol className="graded-moves" aria-label="Moves">
+              {shownGame.moves.map((move, ply) => {
+                const preset = ply < seriesState.schedule[shownIndex].opening.moves.length
+                const grade = grades[moveKey(shownIndex, ply)]
+                const label = preset ? 'Preset' : grade?.label ?? 'Analyzing…'
+                const notation = `${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'} ${move}`
+                return <li key={ply}>
+                  {grade && 'bestMove' in grade ? (
+                    <button type="button" aria-pressed={review?.ply === ply}
+                      onClick={() => setReview({ game: shownIndex, ply })}>
+                      <span>{notation}</span><span data-grade={label}>{label}</span>
+                    </button>
+                  ) : <div><span>{notation}</span><span data-grade={label}>{label}</span></div>}
+                </li>
+              })}
+            </ol>
+          ) : (
+            <ol className="series-games" aria-label="Series games">
+              {seriesState.schedule.map(({ opening, players }, index) => {
+                const result = seriesState.results[index]
+                const description = result?.message ?? (index === gameIndex
+                  ? state?.status === 'paused' ? 'Paused' : 'Live'
+                  : 'Upcoming')
+                return <li key={index}>
+                  <strong>{opening.name}</strong>
+                  <div>White {players.w} · Black {players.b}</div>
+                  <div>{description}</div>
+                  {result && <button className="arena-button" type="button" onClick={() => {
+                    setReview({ game: index })
+                    setPanel('moves')
+                  }}>Review game {index + 1}</button>}
+                </li>
+              })}
+            </ol>
+          )}
+        </section>
+      )}
       {loading && <p role="status">Loading saved series…</p>}
       {storageError && <p role="alert">{storageError}</p>}
       <ModelSetup locked={loading || running || !!storageError}
         onResume={seriesState && !seriesState.complete ? () => void play() : undefined}
         onStart={(w, b, length) => {
+          setReview(undefined)
+          setPanel('moves')
           series.current = createSeries(w, b, length)
           void play()
         }} />
-      {seriesState && (
-        <section className="series-games" aria-label="Series games">
-          <h2>Series games</h2>
-          <ol>
-            {seriesState.schedule.map(({ opening, players }, index) => (
-              <li key={index}>
-                <strong>{opening.name}</strong>
-                <div>White {players.w} · Black {players.b}</div>
-                <div>{seriesState.results[index]?.message ?? (index === gameIndex
-                  ? state?.status === 'paused' ? 'Paused' : 'Live'
-                  : 'Upcoming')}</div>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
       </div>
       </div>
     </main>

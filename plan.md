@@ -36,5 +36,5 @@ Implement the phases in order. Each phase has a specific deliverable and an exit
 
 ## Phase 6 — Finish the watch and review flow
 
-- [ ] **Deliverable** — Put the series score above the live board and open **Moves** by default. Selecting a graded move shows the position before it and the engine’s suggested arrow. The **Series** tab lists completed and upcoming games and provides a way back to live play.
+- [x] **Deliverable** — Put the series score above the live board and open **Moves** by default. Selecting a graded move shows the position before it and the engine’s suggested arrow. The **Series** tab lists completed and upcoming games and provides a way back to live play.
 - **Exit check** — Review game one while game two continues, then return to the current move. Check a paused series, a tied result, and a narrow browser window. Run the full two-game flow with scripted replies and repeat with real models when credentials and quota are available.

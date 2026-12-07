@@ -21,6 +21,8 @@ If a provider request fails, use **Resume series** to retry the pending turn. Th
 
 The Moves list grades model moves as analysis finishes. Stockfish 19 Lite runs locally in a single-threaded browser worker at depth 12. Opening moves are marked **Preset**. Grades are recalculated from the saved move history when you reload.
 
+Select a graded move to see the position before it and Stockfish’s suggested arrow. The **Series** panel lists the schedule and results. Open a completed game there, then use **Back to live game** to return to play.
+
 Stockfish WebAssembly is provided by [Stockfish.js 19.0.1](https://github.com/nmrugg/stockfish.js/tree/v19.0.1) under GPL-3.0. The build retains the engine script's upstream notice. The estimated win-chance curve and loss thresholds follow [En Croissant’s score.ts](https://github.com/franciscoBSalgueiro/en-croissant/blob/master/src/utils/score.ts).
 
 ## Check the build

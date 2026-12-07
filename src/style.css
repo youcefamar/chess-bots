@@ -31,14 +31,26 @@ figcaption span { color: #445b49; font-size: 0.875rem; }
 .model-setup output { display: block; overflow-wrap: anywhere; white-space: pre-wrap; }
 .setup-note { color: #445b49; }
 .setup-error { color: #952822; }
-.series-games { margin-top: 1.5rem; overflow-wrap: anywhere; }
+.watch-panel { margin-bottom: 1.25rem; padding: 1rem; border: 1px solid #cbd1c4; border-radius: 0.5rem; background: #fcfbf6; }
+.panel-tabs { display: flex; gap: 0.5rem; border-bottom: 1px solid #cbd1c4; }
+.panel-tabs button, .arena-button { font: inherit; padding: 0.5rem 0.75rem; color: inherit; background: transparent; border: 1px solid #788d7d; border-radius: 0.35rem; }
+.panel-tabs button { border-color: transparent; font-weight: 600; }
+.panel-tabs button[aria-pressed="true"] { background: #dce8d8; }
+.game-details { overflow-wrap: anywhere; }
+.series-games { padding-left: 1.5rem; overflow-wrap: anywhere; }
 .series-games li { margin-bottom: 0.75rem; }
+.series-games .arena-button { margin: 0.35rem 0; }
 .series-score { margin-top: 0; font-weight: 650; overflow-wrap: anywhere; }
-.graded-moves { list-style: none; padding: 0; }
-.graded-moves li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; border-bottom: 1px solid #cbd1c4; }
+.graded-moves { list-style: none; padding: 0; margin-bottom: 0; max-height: 23rem; overflow-y: auto; }
+.graded-moves li { border-bottom: 1px solid #cbd1c4; }
+.graded-moves li > * { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem; }
+.graded-moves button { width: 100%; font: inherit; color: inherit; background: transparent; border: 0; text-align: left; }
+.graded-moves button:hover, .graded-moves button[aria-pressed="true"] { background: #e9efe4; }
+.graded-moves button:focus-visible { outline-offset: -2px; }
 .graded-moves [data-grade] { color: #445b49; }
 .graded-moves [data-grade="Blunder"] { color: #952822; font-weight: 650; }
 .graded-moves [data-grade="Top move"] { color: #296042; font-weight: 650; }
 @media (max-width: 48rem) {
-  .arena-layout { grid-template-columns: 1fr; }
+  .arena-layout { grid-template-columns: minmax(0, 1fr); }
+  figcaption { flex-wrap: wrap; }
 }
