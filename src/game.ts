@@ -14,6 +14,12 @@ export type GameState = {
 }
 
 const sideName = { w: 'White', b: 'Black' }
+const moveIntervalMs = 2000
+
+function waitForMoveTime(deadline: number) {
+  const remaining = deadline - performance.now()
+  if (remaining > 0) return new Promise<void>(resolve => setTimeout(resolve, Math.ceil(remaining)))
+}
 
 export function createGame(players: Players, fen?: string, opening: readonly string[] = [], retryCount = 0) {
   const chess = new Chess(fen)
@@ -33,11 +39,18 @@ export function createGame(players: Players, fen?: string, opening: readonly str
   ) {
     if (status !== 'paused') return
     status = 'playing'
+    let displayedPly = -1
+    let nextMoveAt = 0
     while (!chess.isGameOver()) {
       const turn = chess.turn()
       const legal = chess.moves()
       message = invalidReplies ? `${sideName[turn]} is retrying` : `${sideName[turn]} to move`
-      await update(snapshot())
+      const state = snapshot()
+      await update(state)
+      if (state.moves.length !== displayedPly) {
+        displayedPly = state.moves.length
+        nextMoveAt = performance.now() + moveIntervalMs
+      }
       const prompt = [
         'Choose exactly one legal move. Reply with its exact notation and nothing else.',
         `You play ${sideName[turn]}.`,
@@ -62,8 +75,10 @@ export function createGame(players: Players, fen?: string, opening: readonly str
         winner = turn === 'w' ? 'b' : 'w'
         message = `${sideName[winner]} wins by forfeit`
         await update(snapshot())
+        await waitForMoveTime(nextMoveAt)
         return
       }
+      await waitForMoveTime(nextMoveAt)
       chess.move(move, { strict: true })
       invalidReplies = 0
     }
@@ -71,6 +86,7 @@ export function createGame(players: Players, fen?: string, opening: readonly str
     if (chess.isCheckmate()) winner = chess.turn() === 'w' ? 'b' : 'w'
     message = winner ? `${sideName[winner]} wins by checkmate` : 'Draw'
     await update(snapshot())
+    await waitForMoveTime(performance.now() + moveIntervalMs)
   }
 
   return { play }

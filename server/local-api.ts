@@ -25,8 +25,8 @@ async function readJson(request: IncomingMessage): Promise<unknown> {
   }
 }
 
-export function registerLocalApi(server: Pick<ViteDevServer, 'middlewares'>) {
-  let apiKey: string | undefined
+export function registerLocalApi(server: Pick<ViteDevServer, 'middlewares'>, configuredKey?: string) {
+  const apiKey = configuredKey?.trim()
   let modelIds = new Set<string>()
 
   server.middlewares.use('/api', async (request, response) => {
@@ -67,13 +67,12 @@ export function registerLocalApi(server: Pick<ViteDevServer, 'middlewares'>) {
         json(response, 400, { error: 'Invalid request body.' })
         return
       }
+      if (!apiKey || !/^[!-~]{1,512}$/.test(apiKey)) {
+        json(response, 503, { error: 'Set OPENROUTER_API_KEY in .env and restart the app.' })
+        return
+      }
       if (route === '/openrouter/connect') {
-        const key = 'key' in body && typeof body.key === 'string' ? body.key.trim() : ''
-        if (!/^[!-~]{1,512}$/.test(key)) {
-          json(response, 400, { error: 'Enter a valid OpenRouter API key.' })
-          return
-        }
-        const headers = { Authorization: `Bearer ${key}` }
+        const headers = { Authorization: `Bearer ${apiKey}` }
         const auth = await fetch(`${openRouter}/key`, { headers, signal, redirect: 'error' })
         await auth.body?.cancel()
         if (auth.status === 401 || auth.status === 403) {
@@ -96,16 +95,11 @@ export function registerLocalApi(server: Pick<ViteDevServer, 'middlewares'>) {
           .map(({ id, name, pricing }) => ({
             id, name, free: Number(pricing?.prompt) === 0 && Number(pricing?.completion) === 0,
           }))
-        apiKey = key
         modelIds = new Set(models.map(model => model.id))
         json(response, 200, { models })
         return
       }
 
-      if (!apiKey) {
-        json(response, 401, { error: 'Connect an OpenRouter key first.' })
-        return
-      }
       if (!('model' in body) || typeof body.model !== 'string' || !modelIds.has(body.model) ||
           !('prompt' in body) || typeof body.prompt !== 'string' || !body.prompt.trim()) {
         json(response, 400, { error: 'Select a catalog model and provide a prompt.' })

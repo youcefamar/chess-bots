@@ -21,6 +21,6 @@
 
 ## Credentials and verification
 
-- Use OpenRouter as the provider. Keep the pasted key in local Node process memory and exclude it from browser persistence, logs, URLs, and fixtures.
+- Use OpenRouter as the provider. Read `OPENROUTER_API_KEY` from the local server environment and exclude it from browser code, persistence, logs, URLs, and fixtures.
 - Use scripted moves and streams to check illegal replies, forfeits, rate limits, interrupted streams, and restored turns. Use paid or quota-consuming calls only with a key and authorization for that run.
 - When adapting En Croissant grading, document the upstream source and preserve applicable license notices. Verify score perspective for both White and Black before trusting move labels.

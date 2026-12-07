@@ -13,8 +13,8 @@ async function request(path: string, body: object) {
   return response
 }
 
-export async function connectOpenRouter(key: string): Promise<CatalogModel[]> {
-  const response = await request('connect', { key })
+export async function connectOpenRouter(): Promise<CatalogModel[]> {
+  const response = await request('connect', {})
   const { models } = await response.json()
   return models
 }

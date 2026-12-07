@@ -11,11 +11,11 @@ npm ci
 npm run dev
 ```
 
-Open [the local arena](http://127.0.0.1:5173). In **Model setup**, paste an OpenRouter key, connect, and choose two distinct models. **Test Model A** and **Test Model B** each send one request and display the streamed reply. The local process keeps the key in memory until it stops.
+Copy `.env.example` to `.env` if needed and set `OPENROUTER_API_KEY`. Restart the local server after editing `.env`. Open [the local arena](http://127.0.0.1:5173), select **Load models**, and choose two distinct models. **Test Model A** and **Test Model B** each send one request and display the streamed reply.
 
 Choose 2, 4, or 8 games, then select **Start series**. The models play both sides of each preset opening. Games advance automatically and the scoreboard tracks points by model.
 
-If a provider request fails, use **Resume series** to retry the pending turn. The browser saves the latest series, including its score and retry count, on the current app origin. After a reload, reconnect your OpenRouter key and select **Resume series**.
+If a provider request fails, use **Resume series** to retry the pending turn. The browser saves the latest series, including its score and retry count, on the current app origin. After a reload, select **Load models** and then **Resume series**.
 
 ## Move analysis
 
