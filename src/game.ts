@@ -9,18 +9,21 @@ export type GameState = {
   turn: Side
   status: 'playing' | 'paused' | 'finished'
   message: string
+  winner: Side | null
 }
 
 const sideName = { w: 'White', b: 'Black' }
 
-export function createGame(players: Players, fen?: string) {
+export function createGame(players: Players, fen?: string, opening: readonly string[] = []) {
   const chess = new Chess(fen)
+  for (const move of opening) chess.move(move, { strict: true })
   let invalidReplies = 0
   let status: GameState['status'] = 'paused'
   let message = ''
+  let winner: Side | null = null
 
   function snapshot(): GameState {
-    return { players, fen: chess.fen(), moves: chess.history(), turn: chess.turn(), status, message }
+    return { players, fen: chess.fen(), moves: chess.history(), turn: chess.turn(), status, message, winner }
   }
 
   async function play(
@@ -55,7 +58,8 @@ export function createGame(players: Players, fen?: string) {
         invalidReplies++
         if (invalidReplies < 2) continue
         status = 'finished'
-        message = `${sideName[turn === 'w' ? 'b' : 'w']} wins by forfeit`
+        winner = turn === 'w' ? 'b' : 'w'
+        message = `${sideName[winner]} wins by forfeit`
         update(snapshot())
         return
       }
@@ -63,9 +67,8 @@ export function createGame(players: Players, fen?: string) {
       invalidReplies = 0
     }
     status = 'finished'
-    message = chess.isCheckmate()
-      ? `${sideName[chess.turn() === 'w' ? 'b' : 'w']} wins by checkmate`
-      : 'Draw'
+    if (chess.isCheckmate()) winner = chess.turn() === 'w' ? 'b' : 'w'
+    message = winner ? `${sideName[winner]} wins by checkmate` : 'Draw'
     update(snapshot())
   }
 

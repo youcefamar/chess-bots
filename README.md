@@ -13,7 +13,7 @@ npm run dev
 
 Open [the local arena](http://127.0.0.1:5173). In **Model setup**, paste an OpenRouter key, connect, and choose two distinct models. **Test Model A** and **Test Model B** each send one request and display the streamed reply. The local process keeps the key in memory until it stops.
 
-Choose **Start game** to play from the standard starting position. Model A plays White and Model B plays Black. If a provider request fails, use **Resume game** to retry the pending turn while the page is open.
+Choose 2, 4, or 8 games, then select **Start series**. The models play both sides of each preset opening. Games advance automatically and the scoreboard tracks points by model. If a provider request fails, use **Resume series** to retry the pending turn while the page is open.
 
 ## Check the build
 

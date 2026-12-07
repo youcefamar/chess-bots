@@ -31,6 +31,9 @@ figcaption span { color: #445b49; font-size: 0.875rem; }
 .model-setup output { display: block; overflow-wrap: anywhere; white-space: pre-wrap; }
 .setup-note { color: #445b49; }
 .setup-error { color: #952822; }
+.series-games { margin-top: 1.5rem; overflow-wrap: anywhere; }
+.series-games li { margin-bottom: 0.75rem; }
+.series-score { margin-top: 0; font-weight: 650; overflow-wrap: anywhere; }
 @media (max-width: 48rem) {
   .arena-layout { grid-template-columns: 1fr; }
 }

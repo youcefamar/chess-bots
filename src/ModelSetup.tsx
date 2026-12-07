@@ -2,10 +2,11 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { connectOpenRouter, streamReply } from './openrouter'
 import type { CatalogModel } from './openrouter'
+import type { SeriesLength } from './series'
 
 export function ModelSetup({ locked, onStart, onResume }: {
   locked: boolean
-  onStart: (white: string, black: string) => void
+  onStart: (white: string, black: string, length: SeriesLength) => void
   onResume?: () => void
 }) {
   const [models, setModels] = useState<CatalogModel[]>([])
@@ -15,6 +16,7 @@ export function ModelSetup({ locked, onStart, onResume }: {
   const [error, setError] = useState('')
   const [reply, setReply] = useState('')
   const [connected, setConnected] = useState(false)
+  const [length, setLength] = useState<SeriesLength>(2)
 
   async function connect(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -87,9 +89,14 @@ export function ModelSetup({ locked, onStart, onResume }: {
             </div>
           ))}
           <p className="setup-note">Each test sends one OpenRouter request.</p>
+          <label htmlFor="series-length">Games in series</label>
+          <select id="series-length" value={length} disabled={!!busy || locked}
+            onChange={event => setLength(Number(event.target.value) as SeriesLength)}>
+            {[2, 4, 8].map(count => <option key={count} value={count}>{count} games</option>)}
+          </select>
           <button type="button" disabled={!!busy || locked || !modelA || !modelB || modelA === modelB}
-            onClick={() => onStart(modelA, modelB)}>Start game</button>
-          {onResume && <button type="button" disabled={!!busy || locked} onClick={onResume}>Resume game</button>}
+            onClick={() => onStart(modelA, modelB, length)}>Start series</button>
+          {onResume && <button type="button" disabled={!!busy || locked} onClick={onResume}>Resume series</button>}
         </div>
       )}
       <p role="status">{busy || (connected && (models.length ? 'Connected to OpenRouter' : 'No text models available')) || ''}</p>
