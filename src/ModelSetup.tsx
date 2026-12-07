@@ -1,14 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { connectOpenRouter, streamReply } from './openrouter'
 import type { CatalogModel } from './openrouter'
 import type { SeriesLength } from './series'
 
 type Pricing = 'all' | 'free' | 'paid'
 
-export function ModelSetup({ locked, onStart, onResume }: {
+export function ModelSetup({ locked, onStart, pendingSeries, onReadyChange }: {
   locked: boolean
   onStart: (white: string, black: string, length: SeriesLength) => void
-  onResume?: () => void
+  pendingSeries: boolean
+  onReadyChange: (ready: boolean) => void
 }) {
   const [models, setModels] = useState<CatalogModel[]>([])
   const [modelA, setModelA] = useState('')
@@ -20,6 +21,10 @@ export function ModelSetup({ locked, onStart, onResume }: {
   const [reply, setReply] = useState('')
   const [connected, setConnected] = useState(false)
   const [length, setLength] = useState<SeriesLength>(2)
+
+  useEffect(() => {
+    onReadyChange(connected && !busy)
+  }, [busy, connected, onReadyChange])
 
   async function connect() {
     setBusy('Connecting…')
@@ -59,7 +64,7 @@ export function ModelSetup({ locked, onStart, onResume }: {
   return (
     <section className="model-setup" aria-labelledby="setup-title">
       <h2 id="setup-title">Model setup</h2>
-      <button className="load-models" type="button" disabled={!!busy || locked} onClick={() => void connect()}>
+      <button id="load-models" className="load-models" type="button" disabled={!!busy || locked} onClick={() => void connect()}>
         {connected ? 'Refresh models' : 'Load models'}
       </button>
       {connected && (
@@ -110,12 +115,10 @@ export function ModelSetup({ locked, onStart, onResume }: {
             onChange={event => setLength(Number(event.target.value) as SeriesLength)}>
             {[2, 4, 8].map(count => <option key={count} value={count}>{count} games</option>)}
           </select>
-          <button type="button" disabled={!!busy || locked || !!onResume || !modelA || !modelB || modelA === modelB}
+          <button type="button" disabled={!!busy || locked || pendingSeries || !modelA || !modelB || modelA === modelB}
             onClick={() => onStart(modelA, modelB, length)}>Start series</button>
-          {onResume && <button type="button" disabled={!!busy || locked} onClick={onResume}>Resume series</button>}
         </div>
       )}
-      {onResume && !connected && <p className="setup-note">Load models to resume the saved series.</p>}
       <p role="status">{busy || (connected && (models.length ? 'Connected to OpenRouter' : 'No text models available')) || ''}</p>
       {error && <p className="setup-error" role="alert">{error}</p>}
       {reply && <output aria-label="Model reply">{reply}</output>}

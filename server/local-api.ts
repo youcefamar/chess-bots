@@ -118,7 +118,18 @@ export function registerLocalApi(server: Pick<ViteDevServer, 'middlewares'>, con
       })
       if (!upstream.ok || !upstream.body || !upstream.headers.get('content-type')?.includes('text/event-stream')) {
         await upstream.body?.cancel()
-        const status = [401, 402, 403, 429].includes(upstream.status) ? upstream.status : 502
+        if (upstream.status === 429) {
+          const retryAfter = upstream.headers.get('retry-after')
+          const seconds = retryAfter && /^\d+$/.test(retryAfter)
+            ? Number(retryAfter)
+            : retryAfter ? Math.ceil((Date.parse(retryAfter) - Date.now()) / 1000) : NaN
+          const guidance = Number.isFinite(seconds) && seconds > 0
+            ? `Wait about ${seconds} seconds, then select Resume series.`
+            : 'Wait before selecting Resume series. If your daily quota is exhausted, resume after it resets.'
+          json(response, 429, { error: `OpenRouter rate-limited this request (HTTP 429). ${guidance}` })
+          return
+        }
+        const status = [401, 402, 403].includes(upstream.status) ? upstream.status : 502
         json(response, status, { error: `OpenRouter could not stream a reply (HTTP ${upstream.status}).` })
         return
       }

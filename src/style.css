@@ -36,6 +36,39 @@ figcaption span { color: #445b49; font-size: 0.875rem; }
 .panel-tabs button { border-color: transparent; font-weight: 600; }
 .panel-tabs button[aria-pressed="true"] { background: #dce8d8; }
 .game-details { overflow-wrap: anywhere; }
+.player-plate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.85rem;
+  margin: 0.55rem 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #cbd1c4;
+  border-radius: 0.4rem;
+  background: #fcfbf6;
+}
+.player-plate[data-active="true"] { background: #e4efdf; border-color: #678a70; }
+.player-identity { display: flex; flex: 1 1 12rem; align-items: baseline; gap: 0.65rem; min-width: 0; }
+.player-identity strong { overflow-wrap: anywhere; }
+.player-color, .player-status { font-size: 0.8rem; }
+.player-color { border-radius: 0.25rem; padding: 0.15rem 0.35rem; background: #eeeee5; }
+.player-color[data-color="Black"] { color: #fff; background: #354438; }
+.player-status { display: flex; align-items: center; gap: 0.35rem; color: #255b38; font-weight: 650; font-variant-numeric: tabular-nums; }
+.turn-dot { height: 0.45rem; width: 0.45rem; border-radius: 50%; background: currentColor; }
+.pause-card {
+  margin-top: 0.85rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #b6a278;
+  border-left: 4px solid #937037;
+  border-radius: 0.4rem;
+  background: #faf0dc;
+  overflow-wrap: anywhere;
+}
+.pause-card p { margin: 0.35rem 0 0.65rem; }
+.pause-card a { color: #345a44; }
+.pause-card button { background: #345a44; color: white; }
+.pause-card button:disabled { opacity: 0.55; }
 .series-games { padding-left: 1.5rem; overflow-wrap: anywhere; }
 .series-games li { margin-bottom: 0.75rem; }
 .series-games .arena-button { margin: 0.35rem 0; }

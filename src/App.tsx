@@ -1,7 +1,8 @@
-import { DEFAULT_POSITION } from 'chess.js'
+import { Chess, DEFAULT_POSITION } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ModelSetup } from './ModelSetup'
+import { PlayerPlate } from './PlayerPlate'
 import { createSeries, pauseRestoredSeries, restoreSeries, scoreGames } from './series'
 import type { SeriesState } from './series'
 import { streamReply } from './openrouter'
@@ -16,6 +17,8 @@ export function App() {
   const [storageError, setStorageError] = useState('')
   const [panel, setPanel] = useState<'moves' | 'series'>('moves')
   const [review, setReview] = useState<{ game: number; ply?: number }>()
+  const [modelsReady, setModelsReady] = useState(false)
+  const [requestStarted, setRequestStarted] = useState<number>()
   const state = seriesState?.game
   const grades = useMoveGrades(seriesState)
   const score = seriesState && scoreGames(seriesState.schedule[0].players, seriesState.results)
@@ -25,6 +28,16 @@ export function App() {
   const shownGame = review ? seriesState?.results[review.game] ?? state : state
   const selectedGrade = review?.ply === undefined ? undefined : grades[moveKey(review.game, review.ply)]
   const suggestion = selectedGrade && 'bestMove' in selectedGrade ? selectedGrade : undefined
+  const pendingSeries = !!seriesState && !seriesState.complete
+  const paused = pendingSeries && !running
+  const activeSide = !review && running && state?.status === 'playing' ? state.turn : undefined
+  const shownMoves = shownGame?.moves
+  const lastMove = useMemo(() => {
+    if (!shownMoves?.length || suggestion) return undefined
+    const chess = new Chess()
+    for (const move of shownMoves) chess.move(move, { strict: true })
+    return chess.history({ verbose: true }).at(-1)
+  }, [shownMoves, suggestion])
 
   useEffect(() => {
     let active = true
@@ -45,8 +58,13 @@ export function App() {
     try {
       await series.current?.play(async (model, prompt) => {
         let reply = ''
-        await streamReply(model, prompt, part => { reply += part })
-        return reply
+        setRequestStarted(performance.now())
+        try {
+          await streamReply(model, prompt, part => { reply += part })
+          return reply
+        } finally {
+          setRequestStarted(undefined)
+        }
       }, async checkpoint => {
         await saveSeries(checkpoint)
         setSeriesState(checkpoint)
@@ -74,8 +92,9 @@ export function App() {
         <figcaption>
           <h2>{seriesState && shownIndex !== undefined
             ? `Game ${shownIndex + 1} of ${seriesState.schedule.length}` : 'Starting position'}</h2>
-          <span role="status">{review ? 'Reviewing' : state?.status === 'paused' ? 'Game paused' : state?.message ?? 'White to move'}</span>
+          <span role="status">{review ? 'Reviewing' : paused ? 'Game paused' : state?.message ?? 'White to move'}</span>
         </figcaption>
+        {shownGame && <PlayerPlate color="Black" model={shownGame.players.b} active={activeSide === 'b'} requestStarted={requestStarted} />}
         <Chessboard options={{
           id: 'arena-board',
           position: suggestion?.fen ?? shownGame?.fen ?? DEFAULT_POSITION,
@@ -86,13 +105,30 @@ export function App() {
           }] : [],
           allowDragging: false,
           allowDrawingArrows: false,
+          clearArrowsOnPositionChange: false,
+          squareStyles: lastMove ? {
+            [lastMove.from]: { boxShadow: 'inset 0 0 0 100px #e6c44b50' },
+            [lastMove.to]: { boxShadow: 'inset 0 0 0 100px #e6c44b85' },
+          } : {},
           darkSquareStyle: { backgroundColor: '#819981' },
           lightSquareStyle: { backgroundColor: '#e5e7d1' },
         }} />
+        {shownGame && <PlayerPlate color="White" model={shownGame.players.w} active={activeSide === 'w'} requestStarted={requestStarted} />}
+        {paused && state && (
+          <div className="pause-card">
+            <div role="status">
+              <strong>Series paused</strong>
+              <p>{state.status === 'paused' ? state.message : 'The next game is ready.'}</p>
+            </div>
+            {modelsReady ? (
+              <button className="arena-button" type="button" disabled={!!storageError}
+                onClick={() => { setReview(undefined); setPanel('moves'); void play() }}>Resume series</button>
+            ) : <a href="#load-models" onClick={() => document.getElementById('load-models')?.focus()}>Load models to resume</a>}
+          </div>
+        )}
         {shownGame && shownIndex !== undefined && (
           <div className="game-details">
             <p>{seriesState?.schedule[shownIndex].opening.name}</p>
-            <p><strong>White</strong> {shownGame.players.w} · <strong>Black</strong> {shownGame.players.b}</p>
             {suggestion && review?.ply !== undefined && (
               <p>Before {shownGame.moves[review.ply]} · Stockfish suggests {suggestion.bestMove}</p>
             )}
@@ -101,7 +137,6 @@ export function App() {
                 {seriesState?.complete ? 'Back to final board' : 'Back to live game'}
               </button>
             )}
-            {state?.status === 'paused' && <p role="alert">{state.message}</p>}
           </div>
         )}
       </figure>
@@ -153,7 +188,8 @@ export function App() {
       {loading && <p role="status">Loading saved series…</p>}
       {storageError && <p role="alert">{storageError}</p>}
       <ModelSetup locked={loading || running || !!storageError}
-        onResume={seriesState && !seriesState.complete ? () => void play() : undefined}
+        pendingSeries={pendingSeries}
+        onReadyChange={setModelsReady}
         onStart={(w, b, length) => {
           setReview(undefined)
           setPanel('moves')

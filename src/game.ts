@@ -64,7 +64,8 @@ export function createGame(players: Players, fen?: string, opening: readonly str
         move = (await requestMove(players[turn], prompt)).trim()
       } catch (error) {
         status = 'paused'
-        message = error instanceof Error ? error.message : 'The model request failed.'
+        const reason = error instanceof Error ? error.message : 'The model request failed.'
+        message = `${sideName[turn]} (${players[turn]}) to move. ${reason}`
         await update(snapshot())
         return
       }
